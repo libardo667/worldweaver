@@ -24,6 +24,7 @@ if str(ENGINE_ROOT) not in sys.path:
 from src.services.gym_batch import (  # noqa: E402
     GymBatchError,
     aggregate_batch,
+    format_counts,
     render_batch_html,
     summarize_episode,
 )
@@ -246,8 +247,17 @@ def main() -> int:
     totals = aggregate["totals"]
     print(
         f"Resident gym batch: {totals['completed_runs']} completed, "
-        f"{totals['failed_runs']} failed, {totals['model_calls']} model calls."
+        f"{totals['failed_runs']} failed, {totals['model_calls']} adapter calls in completed episodes."
     )
+    if failures:
+        print("Usage for failed episodes is unknown and excluded.")
+    print(f"Adapter inference failures: {totals['inference_failures']}")
+    distributions = aggregate["distributions"]
+    print(
+        f"Activation outcomes across completed episodes ({totals['activation_records']} records): "
+        f"{format_counts(distributions['activation_outcomes'])}"
+    )
+    print(f"Activation choices: {format_counts(distributions['activation_choices'])}")
     print(f"Structural aggregate: {html_path}")
     print(f"Aggregate JSON: {json_path}")
     return 0 if not failures else 1

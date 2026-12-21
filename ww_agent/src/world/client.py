@@ -810,8 +810,8 @@ class WorldWeaverClient:
                 sid = entry.get("session_id", "")
                 if _AGENT_SLUG.match(sid):
                     continue  # skip AI agent sessions
-                for field in ("player_name", "display_name"):
-                    val = entry.get(field)
+                for name_field in ("player_name", "display_name"):
+                    val = entry.get(name_field)
                     if val:
                         names.append(val)
                         break

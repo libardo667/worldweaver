@@ -1388,8 +1388,8 @@ class ProductionRuleGym:
             and isinstance(response_payload, dict)
         ):
             count = 1
-            for field in ("count", "objects", "exchanges", "stoops", "materials"):
-                value = response_payload.get(field)
+            for count_field in ("count", "objects", "exchanges", "stoops", "materials"):
+                value = response_payload.get(count_field)
                 if isinstance(value, int):
                     count = value
                     break
