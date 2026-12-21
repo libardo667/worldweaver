@@ -18,3 +18,5 @@ worldweaver.db
 test_database.db
 test_env_integration.db
 db/*.db
+.env
+.env.*

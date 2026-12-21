@@ -35,6 +35,9 @@ os.environ.setdefault("PYTEST_VERSION", pytest.__version__)
 # defaults these routes off, while the synthetic suite opts in before config is
 # imported.
 os.environ.setdefault("WW_ENABLE_DEV_RESET", "true")
+os.environ["WW_ALLOW_INSECURE_DEV"] = "true"
+os.environ.pop("WW_JWT_SECRET", None)
+os.environ.pop("WW_DATA_ENCRYPTION_KEY", None)
 
 # Synthetic, era-agnostic resident roster. The DM/agent-validity paths resolve residents
 # from WW_AGENT_RESIDENTS_DIR (real residents live per-shard under <shard>/residents/).

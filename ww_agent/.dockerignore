@@ -10,3 +10,5 @@ __pycache__
 *.log
 residents
 tests
+.env
+.env.*

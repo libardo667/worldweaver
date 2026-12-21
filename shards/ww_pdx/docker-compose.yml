@@ -35,6 +35,8 @@ services:
       - ./identity:/app/identity:ro
     env_file: .env
     environment:
+      WW_ALLOW_INSECURE_DEV: "false"
+      PYTHON_DOTENV_DISABLED: "1"
       WW_DB_HOST: ${WW_DB_HOST:-db}
       WW_DB_PORT: ${WW_DB_PORT:-5432}
       WW_DB_NAME: ${WW_DB_NAME:-worldweaver_portland}

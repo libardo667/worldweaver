@@ -38,6 +38,10 @@ WORKSPACE_ROOT = ENGINE_ROOT.parent
 if str(ENGINE_ROOT) not in sys.path:
     sys.path.insert(0, str(ENGINE_ROOT))
 
+# The disposable gym serves the engine only on its private loopback socket.
+if __name__ == "__main__":
+    os.environ["WW_ALLOW_INSECURE_DEV"] = "true"
+
 from src.api.game import _state_managers  # noqa: E402
 from main import app  # noqa: E402
 from src.config import settings  # noqa: E402

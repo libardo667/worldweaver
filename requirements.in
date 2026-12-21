@@ -1,0 +1,7 @@
+-r worldweaver_engine/requirements.txt
+-c ww_agent/requirements.txt
+-e ./ww_agent
+pytest>=8,<10
+pytest-asyncio>=0.24,<2
+ruff>=0.15,<1
+black>=26,<27

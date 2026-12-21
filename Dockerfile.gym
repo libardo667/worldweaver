@@ -11,7 +11,7 @@ COPY worldweaver_engine/requirements.txt /tmp/worldweaver-engine-requirements.tx
 RUN pip install --no-cache-dir -r /tmp/worldweaver-engine-requirements.txt
 
 COPY ww_agent /workspace/ww_agent
-RUN pip install --no-cache-dir /workspace/ww_agent
+RUN pip install --no-cache-dir -c /workspace/ww_agent/requirements.txt /workspace/ww_agent
 
 COPY worldweaver_engine /workspace/worldweaver_engine
 WORKDIR /workspace/worldweaver_engine

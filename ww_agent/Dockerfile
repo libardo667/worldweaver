@@ -7,6 +7,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY . ./
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir -c requirements.txt .
 
 CMD ["python", "-m", "src.main"]

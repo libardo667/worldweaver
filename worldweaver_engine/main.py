@@ -29,10 +29,7 @@ from src.services.shard_experience import configured_shard_experience
 def _validate_runtime_settings() -> None:
     logger = logging.getLogger(__name__)
     missing: list[str] = []
-    if settings.jwt_secret == "CHANGE_ME_IN_PRODUCTION":
-        missing.append("WW_JWT_SECRET")
-    if not str(settings.data_encryption_key or settings.jwt_secret or "").strip():
-        missing.append("WW_DATA_ENCRYPTION_KEY")
+    settings.require_runtime_secrets()
     if settings.require_email_verification:
         if not str(settings.resend_api_key or "").strip():
             missing.append("RESEND_API_KEY")
@@ -63,6 +60,7 @@ def _run_migrations() -> None:
         "script_location",
         os.path.join(os.path.dirname(__file__), "alembic"),
     )
+    cfg.attributes["app_startup"] = True
     alembic_command.upgrade(cfg, "head")
 
 
@@ -112,7 +110,8 @@ async def lifespan(app: FastAPI):
         _pulse_task.cancel()
 
 
-# FastAPI Setup
+# Validate before exposing an ASGI application even with lifespan disabled.
+settings.require_runtime_secrets()
 app = FastAPI(title="WorldWeaver Backend", version="0.1", lifespan=lifespan)
 
 # Browser origins are permissive for local development and explicit in public folders.

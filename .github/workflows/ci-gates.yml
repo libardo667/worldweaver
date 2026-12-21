@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,7 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Scan tracked files for public leaks
         run: bash scripts/check-public.sh
@@ -23,10 +27,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -36,14 +42,79 @@ jobs:
             ww_agent/pyproject.toml
 
       - name: Setup Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: worldweaver_engine/client/package-lock.json
 
+      - name: Audit workspace and both image dependency sets
+        run: |
+          for lock in requirements.txt worldweaver_engine/requirements.txt ww_agent/requirements.txt; do
+            pipx run --spec pip-audit==2.10.1 pip-audit --no-deps --disable-pip --skip-editable -r "$lock"
+          done
+      - name: Audit both browser clients
+        run: |
+          npm --prefix worldweaver_engine/client audit --omit=dev --audit-level=high
+          npm --prefix worldweaver_engine/client-public audit --omit=dev --audit-level=high
       - name: Install workspace dependencies
         run: python dev.py install
 
       - name: Run workspace quality gate
         run: python dev.py check
+
+  publish:
+    needs: [public-hygiene, workspace-quality]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    permissions:
+      contents: read
+      packages: write
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: engine
+            context: worldweaver_engine
+            dockerfile: worldweaver_engine/Dockerfile
+            image: worldweaver-engine
+          - component: agent
+            context: ww_agent
+            dockerfile: ww_agent/Dockerfile
+            image: worldweaver-agent
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate immutable image tags
+        id: metadata
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+          tags: |
+            type=sha,format=long
+            type=semver,pattern={{version}}
+
+      - name: Build and publish ${{ matrix.component }}
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
