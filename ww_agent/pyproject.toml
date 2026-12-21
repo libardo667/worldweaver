@@ -10,7 +10,7 @@ dependencies = [
     "python-dotenv>=1,<2",
     "pydantic>=2.13,<3",
     "pathspec>=0.12,<2",
-    "pypdfium2>=4,<5",
+    "pypdfium2>=4,<6",
 ]
 
 [project.optional-dependencies]
