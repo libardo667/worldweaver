@@ -489,6 +489,16 @@ completed inside the image on July 21, 2026: it made two model calls, selected a
 Batch execution and structural aggregation are now available on the host and in the disposable image. The
 runner bounds batches to 100 episodes per model and concurrency to 16, isolates every member in its own process
 and database, and writes `aggregate.json`, `aggregate.html`, and one ordinary report per successful member.
+Batch schema 5 preserves the last activation's `choice` and `activation_status`, alongside distributions of
+all recorded activation outcomes and all finished activation choices across completed episodes. The activation outcomes include
+model decisions rejected by the reference core, idle intervals, skipped city ticks, and interrupted
+activations. Adapter inference failures still count failed model adapter calls independently. An episode
+can complete even if an earlier activation failed, and a completed activation may abstain from acting or
+choose an act whose effect is refused. Failed episode envelopes remain limited to structural failure
+metadata, so their partial activation records and usage are excluded. The model call count measures
+adapter calls, each of which can retry internally. Token counts are provider-reported and may read
+zero when a provider omits usage. Do not use this summary to reconcile invoices.
+
 A two-member container acceptance run completed with four model calls, two retirement receipts, 26 successful
 signed/public HTTP requests, and zero failed or off-clock rows.
 

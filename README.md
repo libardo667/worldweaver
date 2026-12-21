@@ -11,6 +11,21 @@ staged proposals and explicitly adopt its exact wording, with the full decision 
 
 Start with the [documentation](docs/index.md).
 
+## Run a resident evaluation
+
+After `python dev.py install`, try a scripted week without a model key or live residents.
+
+```bash
+python dev.py gym-batch --episode willow-week --model test/willow-week-v1 \
+  --model-mode scripted-week --runs-per-model 1 --concurrency 1 --output-dir .runs/week
+```
+
+Open `.runs/week/aggregate.html` or read `aggregate.json`. This fixture makes seven adapter calls
+and six resident decisions. Looking only at the final decision hides both waits. The report
+separates episode completion, adapter failures and activation outcomes, including decisions the
+runtime rejected. The [resident gym reference](docs/reference/resident-gym.md) describes the
+synthetic environment and measurement limits.
+
 ## Repository layout
 
 - `worldweaver_engine/`: FastAPI world engine, clients, city packs, migrations, and shard tooling
