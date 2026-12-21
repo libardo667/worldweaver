@@ -18,6 +18,7 @@ updates:
       routine-updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+  # The root .python-version keeps pip resolution on the Python minor used by CI and the images.
   - package-ecosystem: "pip"
     directories:
       - "/"
