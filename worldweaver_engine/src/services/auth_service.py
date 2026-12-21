@@ -12,7 +12,7 @@ from typing import Optional
 import bcrypt as _bcrypt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError, jwt
+import jwt
 from sqlalchemy.orm import Session
 
 from ..config import settings
@@ -53,7 +53,7 @@ def decode_token_subject(token: str) -> Optional[DecodedTokenSubject]:
     """Return actor metadata for new tokens or legacy player metadata for old ones."""
     try:
         payload = jwt.decode(token, settings.jwt_secret, algorithms=[ALGORITHM])
-    except JWTError:
+    except jwt.PyJWTError:
         return None
     subject = str(payload.get("sub") or "").strip()
     if not subject:

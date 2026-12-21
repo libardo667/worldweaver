@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # check-public.sh — leak-sweep for the in-place public worldweaver repo.
 #
-# Unlike the program's other repos, worldweaver has no sanitizing export lane
-# (see ../export-public.sh — "worldweaver ... stands as it is, public already").
 # This guards the TRACKED tree directly: it fails if any git-tracked file carries a
 # hardcoded personal path or a secret-shaped token. It scans ONLY tracked files on
 # purpose — the local gitignored runtime (shards/, residents, .env) legitimately

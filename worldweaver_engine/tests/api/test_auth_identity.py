@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from jose import jwt
+import jwt
 
 from src.config import settings
 from src.models import FederationActor, FederationActorAuth, Player, SessionVars

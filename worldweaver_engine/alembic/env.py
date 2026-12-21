@@ -14,7 +14,10 @@ from alembic import context
 # Load .env so WW_DB_PATH is available even when running alembic directly.
 from dotenv import load_dotenv
 
-load_dotenv()
+# The running app has already bound its database. Searching parents for
+# another .env now can move migrations to a different file.
+if not context.config.attributes.get("app_startup"):
+    load_dotenv()
 
 from src.database import Base, resolve_database_url  # noqa: E402
 from src.models import (  # noqa: E402, F401  (import side-effect: register models)

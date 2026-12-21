@@ -11,7 +11,7 @@ The current manual starts at [`docs/index.md`](docs/index.md). The architecture 
 - `worldweaver_engine/`: FastAPI world server and browser clients
 - `ww_agent/`: one resident runtime for hearths and cities
 - `shards/`: independently configured local nodes
-- `data/cities/`: portable city packs
+- `worldweaver_engine/data/cities/`: portable city packs
 - `data/rulesets/`: optional, explicit game rules
 - `docs/`: current instructions and design explanations
 - `research/`: dated evidence, not current operating guidance

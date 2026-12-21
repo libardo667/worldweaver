@@ -42,11 +42,8 @@ class SettingsReadinessResponse(BaseModel):
 @router.get("/settings/readiness", response_model=SettingsReadinessResponse)
 def get_settings_readiness():
     """Report shard infrastructure without making human play depend on an LLM key."""
-    jwt_ready = (
-        bool(str(settings.jwt_secret or "").strip())
-        and str(settings.jwt_secret or "").strip() != "CHANGE_ME_IN_PRODUCTION"
-    )
-    encryption_ready = bool(str(settings.data_encryption_key or "").strip())
+    jwt_ready = settings.jwt_configured
+    encryption_ready = settings.encryption_configured
     federation_url_ready = settings.shard_type != "city" or bool(
         str(settings.federation_url or "").strip()
     )
@@ -94,7 +91,7 @@ def get_settings_readiness():
             message=(
                 "JWT signing secret is configured."
                 if jwt_ready
-                else "JWT signing secret is still using the placeholder value."
+                else "Set a private JWT signing secret."
             ),
         ),
         ReadinessCheck(
@@ -105,7 +102,7 @@ def get_settings_readiness():
             message=(
                 "Data encryption key is configured."
                 if encryption_ready
-                else "Data encryption key is missing."
+                else "Set a dedicated data encryption key."
             ),
         ),
         ReadinessCheck(

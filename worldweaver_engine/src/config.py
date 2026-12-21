@@ -2,14 +2,17 @@
 # Copyright (C) 2026 Levi Banks
 
 import os
+import secrets
 from typing import Optional
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _ENV_FILE = (
     None
-    if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("PYTEST_VERSION")
+    if os.environ.get("PYTEST_CURRENT_TEST")
+    or os.environ.get("PYTEST_VERSION")
+    or os.environ.get("PYTHON_DOTENV_DISABLED") == "1"
     else ".env"
 )
 
@@ -116,9 +119,10 @@ class Settings(BaseSettings):
         return bool(self.get_effective_api_key() and self.llm_model)
 
     # Auth
-    jwt_secret: str = Field(
-        default="CHANGE_ME_IN_PRODUCTION", validation_alias="WW_JWT_SECRET"
+    allow_insecure_dev: bool = Field(
+        default=False, validation_alias="WW_ALLOW_INSECURE_DEV"
     )
+    jwt_secret: str = Field(default="", validation_alias="WW_JWT_SECRET")
     jwt_expire_minutes: int = Field(
         default=60 * 24 * 7, validation_alias="WW_JWT_EXPIRE_MINUTES"
     )
@@ -136,6 +140,31 @@ class Settings(BaseSettings):
         default=False,
         validation_alias="WW_REQUIRE_EMAIL_VERIFICATION",
     )
+
+    @property
+    def jwt_configured(self) -> bool:
+        return self.jwt_secret.strip() not in {"", "CHANGE_ME_IN_PRODUCTION"}
+
+    @property
+    def encryption_configured(self) -> bool:
+        key = (self.data_encryption_key or "").strip()
+        return key not in {"", "CHANGE_ME_IN_PRODUCTION", self.jwt_secret.strip()}
+
+    @model_validator(mode="after")
+    def _local_signing_key(self) -> "Settings":
+        if self.allow_insecure_dev and not self.jwt_configured:
+            self.jwt_secret = secrets.token_urlsafe(48)
+        return self
+
+    def require_runtime_secrets(self) -> None:
+        if self.allow_insecure_dev:
+            return
+        if not self.jwt_configured:
+            raise RuntimeError("Set WW_JWT_SECRET to a private signing secret.")
+        if not self.encryption_configured:
+            raise RuntimeError(
+                "Set WW_DATA_ENCRYPTION_KEY independently of WW_JWT_SECRET."
+            )
 
 
 # Global settings instance

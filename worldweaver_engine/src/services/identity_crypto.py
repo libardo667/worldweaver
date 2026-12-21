@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 
 
 def _secret_material() -> str:
+    settings.require_runtime_secrets()
     explicit = str(settings.data_encryption_key or "").strip()
     if explicit:
         return explicit
@@ -29,8 +30,8 @@ def _secret_material() -> str:
 
 
 @lru_cache(maxsize=1)
-def _fernet() -> Fernet:
-    digest = hashlib.sha256(_secret_material().encode("utf-8")).digest()
+def _fernet(material: str) -> Fernet:
+    digest = hashlib.sha256(material.encode("utf-8")).digest()
     return Fernet(base64.urlsafe_b64encode(digest))
 
 
@@ -38,7 +39,7 @@ def encrypt_text(plaintext: str) -> str:
     raw = str(plaintext or "").strip()
     if not raw:
         return ""
-    return _fernet().encrypt(raw.encode("utf-8")).decode("utf-8")
+    return _fernet(_secret_material()).encrypt(raw.encode("utf-8")).decode("utf-8")
 
 
 def decrypt_text(ciphertext: str | None) -> str | None:
@@ -46,7 +47,7 @@ def decrypt_text(ciphertext: str | None) -> str | None:
     if not raw:
         return None
     try:
-        return _fernet().decrypt(raw.encode("utf-8")).decode("utf-8")
+        return _fernet(_secret_material()).decrypt(raw.encode("utf-8")).decode("utf-8")
     except InvalidToken:
         log.warning("Failed to decrypt actor secret; ignoring cached value.")
         return None

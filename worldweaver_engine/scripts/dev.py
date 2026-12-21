@@ -2323,6 +2323,11 @@ def main() -> int:
     )
     backend_parser = sub.add_parser("backend", help="run backend server")
     backend_parser.add_argument(
+        "--allow-insecure-dev",
+        action="store_true",
+        help="allow missing runtime keys for a disposable loopback backend",
+    )
+    backend_parser.add_argument(
         "--lan",
         action="store_true",
         help="bind to 0.0.0.0 so devices on the local network can reach the server",
@@ -2502,8 +2507,18 @@ def main() -> int:
             "--port",
             "8000",
         ]
-        if getattr(args, "lan", False):
+        if args.lan and args.allow_insecure_dev:
+            parser.error("--allow-insecure-dev is only available on loopback")
+        (ROOT / "db").mkdir(exist_ok=True)
+        # Bind the engine to the same database Alembic will migrate.
+        if (ROOT / ".env").is_file() and os.getenv("PYTHON_DOTENV_DISABLED") != "1":
+            cmd += ["--env-file", str(ROOT / ".env")]
+        if args.lan:
             cmd += ["--host", "0.0.0.0"]
+            return _run(cmd, env={"WW_ALLOW_INSECURE_DEV": "false"})
+        if args.allow_insecure_dev:
+            cmd += ["--host", "127.0.0.1"]
+            return _run(cmd, env={"WW_ALLOW_INSECURE_DEV": "true"})
         return _run(cmd)
     if args.command == "client":
         cmd = ["npm", "--prefix", "client-public", "run", "dev"]
