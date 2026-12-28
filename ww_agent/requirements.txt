@@ -10,7 +10,7 @@ h2==4.4.1
 hpack==4.2.0
 httpcore==1.0.9
 httpx==0.29.0
-hyperframe==6.2.0
+hyperframe==6.2.1
 idna==3.22
 pathspec==1.1.1
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
